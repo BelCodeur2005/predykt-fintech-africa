@@ -43,6 +43,9 @@ build/
 # Backups (peuvent contenir des données sensibles)
 /backups/
 *.sql
+!src/main/resources/db/migration/*.sql
+!scripts/init-db.sql
+!scripts/init-tenant-db.sql
 *.sql.gz
 *.rdb
 
