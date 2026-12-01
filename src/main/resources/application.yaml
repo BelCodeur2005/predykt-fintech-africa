@@ -5,6 +5,10 @@
 spring:
   application:
     name: predykt-accounting
+
+  # Charge le fichier .env à la racine du projet s'il existe
+  config:
+    import: "optional:file:.env[.properties]"
   
   profiles:
     active: ${SPRING_PROFILE:dev}
@@ -32,16 +36,6 @@ spring:
     baseline-on-migrate: true
     locations: classpath:db/migration
 
-# Swagger/OpenAPI
-springdoc:
-  api-docs:
-    path: /api-docs
-  swagger-ui:
-    path: /swagger-ui.html
-    enabled: true
-    operations-sorter: method
-    tags-sorter: alpha
-    
   # ========== REDIS ==========
   data:
     redis:
@@ -53,7 +47,18 @@ springdoc:
   security:
     jwt:
       secret: ${JWT_SECRET}
-      expiration: 86400000
+      expiration: ${JWT_EXPIRATION:86400000}
+
+# Swagger/OpenAPI
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+    operations-sorter: method
+    tags-sorter: alpha
+    
 # Actuator (Monitoring)
 management:
   endpoints:
@@ -124,17 +129,16 @@ spring:
     activate:
       on-profile: dedicated
 
-predykt:
-  tenant:
-    mode: DEDICATED
-    id: ${PREDYKT_TENANT_ID} # OBLIGATOIRE
-
-# Base de données dédiée au tenant
-spring:
+  # Base de données dédiée au tenant
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/predykt_tenant_${PREDYKT_TENANT_ID}
     username: ${DB_USER:predykt}
     password: ${DB_PASSWORD}
+
+predykt:
+  tenant:
+    mode: DEDICATED
+    id: ${PREDYKT_TENANT_ID} # OBLIGATOIRE
 
 logging:
   pattern:
@@ -149,17 +153,16 @@ spring:
     activate:
       on-profile: cabinet
 
-predykt:
-  tenant:
-    mode: CABINET
-    cabinet-id: ${PREDYKT_TENANT_CABINET_ID} # OBLIGATOIRE
-
-# Base de données dédiée au cabinet
-spring:
+  # Base de données dédiée au cabinet
   datasource:
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/predykt_cabinet_${PREDYKT_TENANT_CABINET_ID}
     username: ${DB_USER:predykt}
     password: ${DB_PASSWORD}
+
+predykt:
+  tenant:
+    mode: CABINET
+    cabinet-id: ${PREDYKT_TENANT_CABINET_ID} # OBLIGATOIRE
 
 logging:
   pattern:
@@ -189,7 +192,6 @@ predykt:
 # ============================================
 # Configuration du matching automatique bancaire
 # ============================================
-predykt:
   reconciliation:
     matching:
       # Seuils de scores de confiance
