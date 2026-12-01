@@ -78,19 +78,31 @@ Prérequis : Java 17, Docker et Docker Compose.
 ```bash
 git clone https://github.com/BelCodeur2005/predykt-fintech-africa.git
 cd predykt-fintech-africa
-cp .env.example .env
+./mvnw compile
 ```
 
-Renseigner au minimum `DB_PASSWORD` et `JWT_SECRET` dans `.env` (générer la clé avec `openssl rand -hex 64`). L'application refuse de démarrer si ces variables manquent.
+> **Limite actuelle :** le dépôt compile, mais il ne suffit pas à démarrer l'API sur une base vide (voir [État du projet](#état-du-projet)).
 
-Démarrer PostgreSQL et Redis, puis l'API :
+### Configuration
 
-```bash
-docker-compose up -d
-./mvnw spring-boot:run
-```
+Spring Boot ne charge pas le fichier `.env` : avec `./mvnw spring-boot:run`, les variables doivent être exportées dans le terminal ou définies dans la configuration de lancement de l'IDE.
 
-L'API répond sur `http://localhost:8080`, la documentation Swagger sur `http://localhost:8080/swagger-ui.html`.
+| Variable | Rôle |
+|---|---|
+| `DB_PASSWORD` | mot de passe PostgreSQL, identique à celui de `docker-compose.yml` |
+| `JWT_SECRET` | lue par `application.yaml` |
+| `SPRING_SECURITY_JWT_SECRET` | clé réellement utilisée pour signer les jetons, à générer avec `openssl rand -hex 64` |
+| `SPRING_DATA_REDIS_PASSWORD` | mot de passe Redis, identique à celui de `docker-compose.yml` |
+
+Les mots de passe de `docker-compose.yml` sont réservés au développement local.
+
+Une fois l'API démarrée, elle répond sur `http://localhost:8080/api/v1` et Swagger sur `http://localhost:8080/api/v1/swagger-ui.html`.
+
+## État du projet
+
+- Les migrations Flyway versionnées ne couvrent qu'une partie du schéma : 31 tables utilisées par les entités n'ont pas de migration dans le dépôt, alors qu'Hibernate valide le schéma au démarrage.
+- Dans `application.yaml`, les blocs `data.redis` et `security.jwt` sont placés sous `springdoc` au lieu de `spring`, d'où les variables `SPRING_*` ci-dessus.
+- `docker-compose.yml` monte `scripts/init-db.sql`, absent du dépôt.
 
 ## Tests
 
